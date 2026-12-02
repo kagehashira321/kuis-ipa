@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis IPA Kelas 9</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f7;color:#20252b;padding:18px}
+.container{max-width:650px;margin:25px auto;background:white;border:1px solid #e1e5e9;border-radius:14px;padding:22px}
+h1{font-size:24px;margin:0 0 6px}
+.sub{color:#68727d;font-size:14px;margin:0 0 22px}
+.top{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#59636e;margin-bottom:10px}
+.track{height:7px;background:#e9edf0;border-radius:10px;overflow:hidden;margin-bottom:22px}
+.fill{height:100%;width:0;background:#36866e;transition:width .2s}
+.tag{display:inline-block;background:#edf4f1;color:#28644f;border-radius:20px;padding:6px 10px;font-size:12px;margin-bottom:12px}
+#question{font-size:19px;line-height:1.45;margin:0 0 18px}
+.option{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d8dee3;border-radius:9px;padding:13px;margin:9px 0;font-size:15px;cursor:pointer;color:#20252b}
+.option:hover{background:#f5f8f7}
+.option.selected{border:2px solid #36866e;background:#eff7f3}
+.option:disabled{cursor:default;opacity:1}
+.option.correct{border-color:#278354;background:#edf8f0}
+.option.wrong{border-color:#c64b4b;background:#fff0f0}
+.feedback{display:none;background:#f1f4f5;border-radius:9px;padding:13px;margin:16px 0;font-size:14px;line-height:1.5}
+.actions{display:flex;gap:10px;margin-top:18px}
+button.main{border:0;background:#286c57;color:white;padding:12px 18px;border-radius:9px;font-size:15px;cursor:pointer}
+button.main:disabled{background:#aab6b1;cursor:not-allowed}
+button.secondary{background:#e9edef;color:#29333a}
+.result{text-align:center;padding:15px 0}
+.score{font-size:42px;font-weight:bold;color:#286c57;margin:15px}
+.small{color:#68727d;font-size:14px;line-height:1.5}
+@media(max-width:480px){body{padding:10px}.container{margin:8px auto;padding:17px}h1{font-size:21px}#question{font-size:17px}}
+</style>
+</head>
+<body>
+<main class="container">
+  <h1>Kuis IPA Kelas 9</h1>
+  <p class="sub">Latihan pertumbuhan, sistem tubuh, listrik, magnet, kumparan, daya, dan usaha.</p>
+  <div class="top"><span id="progress">Soal 1 dari 30</span><span id="scoreLive">Benar: 0</span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <section id="quiz">
+    <span class="tag" id="topic"></span>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="actions">
+      <button class="main" id="checkBtn" disabled>Periksa jawaban</button>
+      <button class="main" id="nextBtn" hidden>Soal berikutnya</button>
+    </div>
+  </section>
+  <section class="result" id="result" hidden>
+    <h2>Kuis selesai!</h2>
+    <div class="score" id="finalScore">0/30</div>
+    <p id="resultText"></p>
+    <p class="small">Pelajari kembali pembahasan pada soal yang belum tepat, lalu coba lagi.</p>
+    <button class="main" onclick="restart()">Ulangi kuis</button>
+  </section>
+</main>
+<script>
+const questions = [
+{t:"Pertumbuhan dan perkembangan",q:"Bertambahnya tinggi dan massa tubuh disebut ...",o:["Perkembangan","Pertumbuhan","Adaptasi","Reproduksi"],a:1,e:"Pertumbuhan adalah pertambahan ukuran, volume, atau massa yang dapat diukur."},
+{t:"Pertumbuhan dan perkembangan",q:"Perubahan menuju kematangan fungsi organ disebut ...",o:["Pertumbuhan","Perkembangan","Fotosintesis","Pembelahan"],a:1,e:"Perkembangan berkaitan dengan kematangan struktur dan fungsi tubuh."},
+{t:"Pertumbuhan dan perkembangan",q:"Faktor internal yang memengaruhi pertumbuhan adalah ...",o:["Cahaya","Air","Gen dan hormon","Suhu lingkungan"],a:2,e:"Gen dan hormon berasal dari dalam tubuh organisme."},
+{t:"Pertumbuhan dan perkembangan",q:"Urutan metamorfosis sempurna yang benar adalah ...",o:["Telur–nimfa–dewasa","Telur–larva–pupa–dewasa","Larva–telur–pupa","Telur–pupa–nimfa"],a:1,e:"Metamorfosis sempurna memiliki tahap telur, larva, pupa, lalu imago."},
+{t:"Pertumbuhan dan perkembangan",q:"Contoh hewan yang mengalami metamorfosis tidak sempurna adalah ...",o:["Kupu-kupu","Nyamuk","Belalang","Lalat"],a:2,e:"Belalang berkembang melalui tahap telur, nimfa, dan dewasa."},
+{t:"Sistem tubuh makhluk hidup",q:"Organ yang memompa darah ke seluruh tubuh adalah ...",o:["Paru-paru","Jantung","Ginjal","Lambung"],a:1,e:"Jantung memompa darah melalui pembuluh darah."},
+{t:"Sistem tubuh makhluk hidup",q:"Pertukaran oksigen dan karbon dioksida di paru-paru terjadi di ...",o:["Trakea","Bronkus","Alveolus","Laring"],a:2,e:"Alveolus merupakan kantung udara kecil yang dikelilingi kapiler darah."},
+{t:"Sistem tubuh makhluk hidup",q:"Organ utama yang menyaring darah dan membentuk urine adalah ...",o:["Ginjal","Hati","Usus","Jantung"],a:0,e:"Ginjal menyaring darah dan membantu mengatur keseimbangan air serta zat terlarut."},
+{t:"Sistem tubuh makhluk hidup",q:"Sistem saraf pusat terdiri atas ...",o:["Jantung dan paru-paru","Otak dan sumsum tulang belakang","Saraf dan otot","Mata dan telinga"],a:1,e:"Otak dan sumsum tulang belakang merupakan sistem saraf pusat."},
+{t:"Sistem tubuh makhluk hidup",q:"Bagian telinga yang berperan mengubah getaran menjadi impuls saraf adalah ...",o:["Daun telinga","Gendang telinga","Koklea","Saluran telinga"],a:2,e:"Koklea memiliki sel rambut yang membantu mengubah getaran menjadi sinyal saraf."},
+{t:"Listrik",q:"Satuan kuat arus listrik adalah ...",o:["Volt","Ampere","Ohm","Watt"],a:1,e:"Kuat arus listrik diukur dalam ampere (A)."},
+{t:"Listrik",q:"Alat untuk mengukur kuat arus listrik adalah ...",o:["Voltmeter","Amperemeter","Termometer","Barometer"],a:1,e:"Amperemeter dipasang seri untuk mengukur kuat arus."},
+{t:"Listrik",q:"Jika tegangan 12 V dan hambatan 4 Ω, kuat arusnya adalah ...",o:["2 A","3 A","4 A","8 A"],a:1,e:"Hukum Ohm: I = V/R = 12/4 = 3 A."},
+{t:"Listrik",q:"Dua hambatan 2 Ω dan 3 Ω disusun seri. Hambatan totalnya ...",o:["1 Ω","5 Ω","6 Ω","2,5 Ω"],a:1,e:"Hambatan seri dijumlahkan: 2 + 3 = 5 Ω."},
+{t:"Listrik",q:"Pada rangkaian paralel, tegangan pada setiap cabang adalah ...",o:["Sama","Selalu nol","Selalu berbeda","Dua kali sumber"],a:0,e:"Pada rangkaian paralel, setiap cabang mendapat tegangan yang sama dengan sumber."},
+{t:"Magnet",q:"Kutub magnet yang senama jika didekatkan akan ...",o:["Tarik-menarik","Tolak-menolak","Hilang","Tidak berpengaruh"],a:1,e:"Kutub senama saling menolak, sedangkan kutub berbeda saling menarik."},
+{t:"Magnet",q:"Daerah di sekitar magnet yang masih dipengaruhi gaya magnet disebut ...",o:["Medan listrik","Medan magnet","Medan gravitasi","Ruang hampa"],a:1,e:"Medan magnet adalah daerah tempat gaya magnet dapat bekerja."},
+{t:"Magnet",q:"Bahan yang mudah ditarik kuat oleh magnet adalah ...",o:["Plastik","Kertas","Besi","Kayu"],a:2,e:"Besi termasuk bahan feromagnetik."},
+{t:"Magnet",q:"Garis-garis medan magnet di luar magnet arahnya ...",o:["Utara ke selatan","Selatan ke utara","Melingkar acak","Tidak memiliki arah"],a:0,e:"Di luar magnet, garis medan digambarkan keluar dari kutub utara menuju kutub selatan."},
+{t:"Magnet",q:"Salah satu cara membuat magnet adalah ...",o:["Menggosok besi dengan kain biasa","Mengalirkan arus listrik pada kumparan","Merendam besi dalam air","Memanaskan plastik"],a:1,e:"Arus listrik pada kumparan dapat memagnetkan inti besi."},
+{t:"Kumparan",q:"Kawat yang dililitkan membentuk banyak putaran disebut ...",o:["Resistor","Kumparan","Saklar","Sekring"],a:1,e:"Kumparan adalah kawat yang dililitkan menjadi beberapa lilitan."},
+{t:"Kumparan",q:"Kumparan berarus listrik dapat menghasilkan ...",o:["Medan magnet","Gaya apung","Cahaya matahari","Tekanan udara"],a:0,e:"Arus listrik menghasilkan medan magnet di sekitar kawat dan kumparan."},
+{t:"Kumparan",q:"Alat yang memanfaatkan elektromagnet adalah ...",o:["Bel listrik","Termometer raksa","Cermin datar","Kaca pembesar"],a:0,e:"Bel listrik menggunakan elektromagnet untuk menggerakkan pemukul."},
+{t:"Kumparan",q:"Salah satu cara memperkuat elektromagnet adalah ...",o:["Mengurangi jumlah lilitan","Memperbesar arus listrik","Memutus arus","Menghilangkan inti besi"],a:1,e:"Medan elektromagnet dapat diperkuat dengan memperbesar arus atau menambah jumlah lilitan."},
+{t:"Daya",q:"Daya adalah ...",o:["Usaha tiap satuan waktu","Gaya tiap satuan luas","Massa tiap volume","Jarak tiap gaya"],a:0,e:"Daya menyatakan cepatnya usaha dilakukan atau energi digunakan."},
+{t:"Daya",q:"Rumus daya yang benar adalah ...",o:["P = W/t","P = F × s","P = m × g","P = V × t"],a:0,e:"Daya P = usaha W dibagi waktu t."},
+{t:"Daya",q:"Sebuah alat menggunakan energi 600 J selama 10 sekon. Dayanya ...",o:["6 W","60 W","600 W","610 W"],a:1,e:"P = W/t = 600/10 = 60 watt."},
+{t:"Usaha",q:"Dalam fisika, usaha terjadi jika gaya menyebabkan ...",o:["Perubahan warna","Perpindahan benda","Perubahan suhu saja","Bunyi"],a:1,e:"Usaha oleh gaya terjadi ketika gaya menyebabkan perpindahan."},
+{t:"Usaha",q:"Gaya 10 N mendorong benda sejauh 5 m searah gaya. Usahanya ...",o:["2 J","15 J","50 J","100 J"],a:2,e:"W = F × s = 10 × 5 = 50 joule."},
+{t:"Usaha",q:"Satuan usaha dalam SI adalah ...",o:["Watt","Newton","Joule","Ampere"],a:2,e:"Usaha diukur dalam joule (J)."}
+];
+let index=0, selected=null, score=0, locked=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const q=questions[index]; selected=null;locked=false;
+ $("progress").textContent=`Soal ${index+1} dari ${questions.length}`;
+ $("scoreLive").textContent=`Benar: ${score}`;
+ $("fill").style.width=`${index/questions.length*100}%`;
+ $("topic").textContent=q.t;$("question").textContent=q.q;
+ $("options").innerHTML="";
+ q.o.forEach((v,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("options").appendChild(b)});
+ $("feedback").style.display="none";$("checkBtn").hidden=false;$("checkBtn").disabled=true;$("nextBtn").hidden=true;
+}
+function choose(i){if(locked)return;selected=i;[...$("options").children].forEach((b,n)=>b.classList.toggle("selected",n===i));$("checkBtn").disabled=false}
+function check(){
+ if(selected===null||locked)return;locked=true;const q=questions[index],buttons=[...$("options").children];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");if(i===selected&&i!==q.a)b.classList.add("wrong")});
+ if(selected===q.a)score++;
+ $("scoreLive").textContent=`Benar: ${score}`;
+ $("feedback").innerHTML=(selected===q.a?"<strong>Benar!</strong> ":"<strong>Belum tepat.</strong> Jawaban benar: "+String.fromCharCode(65+q.a)+". "+q.o[q.a]+". ")+q.e;
+ $("feedback").style.display="block";$("checkBtn").hidden=true;$("nextBtn").hidden=false;
+ $("nextBtn").textContent=index===questions.length-1?"Lihat hasil":"Soal berikutnya";
+}
+function next(){if(index<questions.length-1){index++;render()}else finish()}
+function finish(){
+ $("quiz").hidden=true;$("result").hidden=false;$("fill").style.width="100%";
+ $("finalScore").textContent=`${score}/${questions.length}`;
+ const pct=score/questions.length*100;
+ $("resultText").textContent=pct>=80?"Hebat! Pemahamanmu sudah kuat.":pct>=60?"Bagus, tetapi masih ada beberapa materi yang perlu diulang.":"Tetap semangat. Baca pembahasan dan coba lagi.";
+ $("progress").textContent="Kuis selesai";$("scoreLive").textContent=`Nilai: ${Math.round(pct)}`;
+}
+function restart(){index=0;score=0;$("result").hidden=true;$("quiz").hidden=false;render()}
+$("checkBtn").addEventListener("click",check);$("nextBtn").addEventListener("click",next);
+render();
+</script>
+</body>
+</html>
